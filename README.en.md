@@ -6,7 +6,7 @@ PowerShell scripts to switch the default audio output (playback) device on Windo
 
 - Automatically scans the active output devices on the PC and creates a desktop shortcut for each device.
 - Switches both the "Default Device" and the "Default Communication Device" (used by calling apps such as Teams) at the same time.
-- runs on the built-in Windows PowerShell 5.1 only.
+- Runs on the built-in Windows PowerShell 5.1 only.
 
 ## Requirements
 
@@ -92,6 +92,7 @@ Exit code is `0` on success and `1` on failure.
 | `-File パラメーターの引数 '...' は存在しません` (on Japanese Windows; the message text depends on the display language) | The file is not at the specified path. Check where you placed it. |
 | `Set-AudioOutput.ps1 not found` | Put `Install-AudioShortcuts.ps1` and `Set-AudioOutput.ps1` in the same folder. |
 | Shortcut shows "NG" with `No output device matches ...` | The device is disconnected or its ID has changed. Run `Install-AudioShortcuts.bat` again. |
+| "NG" with `Unexpected error (line N):` is shown | An unexpected error occurred at line N of `Set-AudioOutput.ps1`. Note the error message and line number, and contact the maintainer. |
 
 ## How it works
 
