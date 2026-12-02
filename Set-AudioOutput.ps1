@@ -34,13 +34,23 @@ param(
     [Parameter(ParameterSetName = 'SetById', Mandatory = $true)]
     [string]$Id,
 
-    # 失敗時にメッセージボックスを出さない
+    # アスキーアートを出さず、1行のメッセージだけにする
     [Parameter(ParameterSetName = 'Set')]
     [Parameter(ParameterSetName = 'SetById')]
-    [switch]$Quiet
+    [switch]$Quiet,
+
+    # ショートカットからの起動用。成功時は約2秒、失敗時はキー入力まで画面を閉じない
+    [Parameter(ParameterSetName = 'Set')]
+    [Parameter(ParameterSetName = 'SetById')]
+    [switch]$Wait
 )
 
 $ErrorActionPreference = 'Stop'
+
+if ($Wait) {
+    $Host.UI.RawUI.WindowTitle = '出力デバイス切替'
+    Write-Host '切り替え中...'
+}
 
 if (-not ('AudioSwitch.Api' -as [type])) {
 Add-Type -TypeDefinition @'
@@ -221,11 +231,55 @@ namespace AudioSwitch
 '@
 }
 
+$okArt = @'
+   ____   _  __
+  / __ \ | |/ /
+ | |  | || ' /
+ | |__| || . \
+  \____/ |_|\_\
+'@
+
+$ngArt = @'
+  _   _   _____
+ | \ | | / ____|
+ |  \| || |  __
+ | |\  || |__| |
+ |_| \_| \_____|
+'@
+
+# アスキーアートを左、メッセージを右に並べて表示する（アートより行が多い分は右側だけに続ける）
+function Write-Art([string]$art, [string[]]$lines, [ConsoleColor]$color) {
+    $artLines = $art -split "`r?`n"
+    $rows = [Math]::Max($artLines.Count, $lines.Count)
+    Write-Host ''
+    for ($i = 0; $i -lt $rows; $i++) {
+        $left  = if ($i -lt $artLines.Count) { $artLines[$i] } else { '' }
+        $right = if ($i -lt $lines.Count)    { $lines[$i] }    else { '' }
+        Write-Host ($left.PadRight(20) + $right) -ForegroundColor $color
+    }
+    Write-Host ''
+}
+
+function Show-Success([string]$deviceName) {
+    if ($Quiet) {
+        Write-Host ("切り替えました: {0}" -f $deviceName)
+    }
+    else {
+        Write-Art $okArt @('', '切り替えました', $deviceName) Green
+    }
+    if ($Wait) { Start-Sleep -Seconds 2 }
+}
+
 function Show-Error([string]$message) {
-    Write-Error $message -ErrorAction Continue
-    if (-not $Quiet) {
-        Add-Type -AssemblyName System.Windows.Forms
-        [void][System.Windows.Forms.MessageBox]::Show($message, '出力デバイス切替', 'OK', 'Error')
+    if ($Quiet) {
+        Write-Host $message -ForegroundColor Red
+    }
+    else {
+        Write-Art $ngArt (@('') + ($message -split "`r?`n")) Red
+    }
+    if ($Wait) {
+        Write-Host '何かキーを押すと閉じます...'
+        [void]$Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')
     }
 }
 
@@ -261,7 +315,7 @@ if ($matched.Count -gt 1) {
 
 try {
     [AudioSwitch.Api]::SetDefault($matched[0].Id)
-    Write-Host ("切り替えました: {0}" -f $matched[0].Name)
+    Show-Success $matched[0].Name
 }
 catch {
     Show-Error ("切り替えに失敗しました: {0}`n{1}" -f $matched[0].Name, $_.Exception.Message)

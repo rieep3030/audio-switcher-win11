@@ -49,7 +49,7 @@ foreach ($dev in $devices) {
     $lnkPath = Join-Path $desktop ($fileBase + '.lnk')
     $sc = $shell.CreateShortcut($lnkPath)
     $sc.TargetPath       = $powershell
-    $sc.Arguments        = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}" -Id "{1}"' -f $setScript, $dev.Id
+    $sc.Arguments        = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Id "{1}" -Wait' -f $setScript, $dev.Id
     $sc.WorkingDirectory = $PSScriptRoot
     $sc.Description      = '出力デバイスを切り替え: ' + $dev.Name
     $sc.Save()
