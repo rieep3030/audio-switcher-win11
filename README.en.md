@@ -6,7 +6,6 @@ PowerShell scripts to switch the default audio output (playback) device on Windo
 
 - Automatically scans the active output devices on the PC and creates a desktop shortcut for each device.
 - Switches both the "Default Device" and the "Default Communication Device" (used by calling apps such as Teams) at the same time.
-- Shows a colored ASCII-art result for success or failure.
 - runs on the built-in Windows PowerShell 5.1 only.
 
 ## Requirements
