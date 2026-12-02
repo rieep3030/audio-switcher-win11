@@ -1,13 +1,12 @@
-# windows-audio-output-switcher
+# audio-switcher-win11
 
 [English](README.en.md) | 日本語
 
 Windows の既定の出力（再生）デバイスを、デスクトップのショートカット1つで切り替えるための PowerShell スクリプトです。
 
 - PC 内の有効な出力デバイスを自動でスキャンし、デバイスごとの切り替えショートカットをデスクトップに作成します。
-- 「既定のデバイス」と「既定の通信デバイス」（Teams などの通話アプリが使う側）を同時に切り替えます。
-- 切り替えの成功・失敗を、色付きのアスキーアートで表示します。
-- 外部ツールやモジュールは不要です（Windows 標準の Windows PowerShell 5.1 のみで動作）。
+- 「既定のデバイス」と「既定の通信デバイス」を同時に切り替えます。
+- Windows 標準の Windows PowerShell 5.1 のみで動作。
 
 ## 動作環境
 
@@ -29,7 +28,7 @@ Windows の既定の出力（再生）デバイスを、デスクトップのシ
 
 1. このリポジトリを取得します（GitHub の「Code」→「Download ZIP」、または `git clone`）。
 2. 3 つのファイルを同じフォルダーに置きます（例：`C:\Tools\`）。
-   - ショートカットはこのフォルダーの `Set-AudioOutput.ps1` を参照します。**導入後にフォルダーを移動・削除しないでください。**
+   - ショートカットはこのフォルダーの `Set-AudioOutput.ps1` を参照します。導入後にフォルダーを移動・削除しないでください。
 3. `Install-AudioShortcuts.bat` をダブルクリックします。
 4. デスクトップに「デバイス名」のショートカットが作成されます。
 
@@ -90,12 +89,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\Set-AudioOutput.ps1
 
 | 症状 | 原因と対処 |
 |---|---|
-| 日本語が文字化けする（例：`蛻・ｊ譖ｿ縺医∪縺励◆`）※日本語のメッセージを含む旧版、または編集で日本語を追加した場合 | `.ps1` が BOM なし UTF-8 になっています。Windows PowerShell 5.1 は BOM なしのファイルを ANSI（日本語環境では Shift-JIS）として読みます（[about_Character_Encoding](https://learn.microsoft.com/ja-jp/powershell/module/microsoft.powershell.core/about/about_character_encoding)）。メモ帳で開き「UTF-8 (BOM 付き)」で保存し直してください。 |
 | `-File パラメーターの引数 '...' は存在しません` | 指定したパスにファイルがありません。配置場所を確認してください。 |
 | `Set-AudioOutput.ps1 not found` | `Install-AudioShortcuts.ps1` と `Set-AudioOutput.ps1` を同じフォルダーに置いてください。 |
 | ショートカットで「NG」と `No output device matches ...` が表示される | デバイスが外れているか、ID が変わっています。`Install-AudioShortcuts.bat` を再実行してください。 |
 
-## 仕組み（保守者向け）
+## 仕組み
 
 `Set-AudioOutput.ps1` は `Add-Type` で C# コードを埋め込み、Windows の Core Audio API を COM 経由で呼び出します。
 
