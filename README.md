@@ -92,6 +92,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\Set-AudioOutput.ps1
 | `-File パラメーターの引数 '...' は存在しません` | 指定したパスにファイルがありません。配置場所を確認してください。 |
 | `Set-AudioOutput.ps1 not found` | `Install-AudioShortcuts.ps1` と `Set-AudioOutput.ps1` を同じフォルダーに置いてください。 |
 | ショートカットで「NG」と `No output device matches ...` が表示される | デバイスが外れているか、ID が変わっています。`Install-AudioShortcuts.bat` を再実行してください。 |
+| 「NG」と `Unexpected error (line N):` が表示される | 想定外のエラーです。`Set-AudioOutput.ps1` の N 行目でエラーが起きています。表示されたエラー内容と行番号を控えて、保守担当者に連絡してください。 |
 
 ## 仕組み
 

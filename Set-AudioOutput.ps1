@@ -47,6 +47,64 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+$okArt = @'
+   ____   _  __
+  / __ \ | |/ /
+ | |  | || ' /
+ | |__| || . \
+  \____/ |_|\_\
+'@
+
+$ngArt = @'
+  _   _   _____
+ | \ | | / ____|
+ |  \| || |  __
+ | |\  || |__| |
+ |_| \_| \_____|
+'@
+
+# Print ASCII art on the left and message lines on the right (extra lines continue on the right only)
+function Write-Art([string]$art, [string[]]$lines, [ConsoleColor]$color) {
+    $artLines = $art -split "`r?`n"
+    $rows = [Math]::Max($artLines.Count, $lines.Count)
+    Write-Host ''
+    for ($i = 0; $i -lt $rows; $i++) {
+        $left  = if ($i -lt $artLines.Count) { $artLines[$i] } else { '' }
+        $right = if ($i -lt $lines.Count)    { $lines[$i] }    else { '' }
+        Write-Host ($left.PadRight(20) + $right) -ForegroundColor $color
+    }
+    Write-Host ''
+}
+
+function Show-Success([string]$deviceName) {
+    if ($Quiet) {
+        Write-Host ("Changes complete!: {0}" -f $deviceName)
+    }
+    else {
+        Write-Art $okArt @('', 'Changes complete!', $deviceName) Green
+    }
+    if ($Wait) { Start-Sleep -Seconds 2 }
+}
+
+function Show-Error([string]$message) {
+    if ($Quiet) {
+        Write-Host $message -ForegroundColor Red
+    }
+    else {
+        Write-Art $ngArt (@('') + ($message -split "`r?`n")) Red
+    }
+    if ($Wait) {
+        Write-Host 'Press any key to close...'
+        [void]$Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')
+    }
+}
+
+# Catch any unexpected terminating error, show it with the NG art, and exit with code 1
+trap {
+    Show-Error ("Unexpected error (line {0}):`n{1}" -f $_.InvocationInfo.ScriptLineNumber, $_.Exception.Message)
+    exit 1
+}
+
 if ($Wait) {
     $Host.UI.RawUI.WindowTitle = 'Audio Output Switcher'
     Write-Host 'Switching...'
@@ -229,58 +287,6 @@ namespace AudioSwitch
     }
 }
 '@
-}
-
-$okArt = @'
-   ____   _  __
-  / __ \ | |/ /
- | |  | || ' /
- | |__| || . \
-  \____/ |_|\_\
-'@
-
-$ngArt = @'
-  _   _   _____
- | \ | | / ____|
- |  \| || |  __
- | |\  || |__| |
- |_| \_| \_____|
-'@
-
-# Print ASCII art on the left and message lines on the right (extra lines continue on the right only)
-function Write-Art([string]$art, [string[]]$lines, [ConsoleColor]$color) {
-    $artLines = $art -split "`r?`n"
-    $rows = [Math]::Max($artLines.Count, $lines.Count)
-    Write-Host ''
-    for ($i = 0; $i -lt $rows; $i++) {
-        $left  = if ($i -lt $artLines.Count) { $artLines[$i] } else { '' }
-        $right = if ($i -lt $lines.Count)    { $lines[$i] }    else { '' }
-        Write-Host ($left.PadRight(20) + $right) -ForegroundColor $color
-    }
-    Write-Host ''
-}
-
-function Show-Success([string]$deviceName) {
-    if ($Quiet) {
-        Write-Host ("Changes complete!: {0}" -f $deviceName)
-    }
-    else {
-        Write-Art $okArt @('', 'Changes complete!', $deviceName) Green
-    }
-    if ($Wait) { Start-Sleep -Seconds 2 }
-}
-
-function Show-Error([string]$message) {
-    if ($Quiet) {
-        Write-Host $message -ForegroundColor Red
-    }
-    else {
-        Write-Art $ngArt (@('') + ($message -split "`r?`n")) Red
-    }
-    if ($Wait) {
-        Write-Host 'Press any key to close...'
-        [void]$Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')
-    }
 }
 
 $devices = [AudioSwitch.Api]::GetOutputDevices()
