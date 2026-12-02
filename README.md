@@ -44,7 +44,7 @@ Windows の既定の出力（再生）デバイスを、デスクトップのシ
 
 ```
    ____   _  __
-  / __ \ | |/ /     切り替えました
+  / __ \ | |/ /     Changes complete!
  | |  | || ' /      スピーカー (Realtek(R) Audio)
  | |__| || . \
   \____/ |_|\_\
@@ -84,16 +84,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\Set-AudioOutput.ps1
   - 同じ名前のショートカットがある場合は上書きします（手動で設定したショートカットキーは引き継がれます）。
   - 取り外したデバイスのショートカットは自動では削除されません。不要なら手動で削除してください。
   - ファイル名に使えない記号（`\ / : * ? " < > |`）はショートカット名から削除します。
-- **起動時の待ち時間**：毎回 C# コードをコンパイルするため、切り替えまで少し時間がかかります（「切り替え中...」と表示されます）。
+- **起動時の待ち時間**：毎回 C# コードをコンパイルするため、切り替えまで少し時間がかかります（その間「Switching...」と表示されます）。
 
 ## トラブルシューティング
 
 | 症状 | 原因と対処 |
 |---|---|
-| 日本語が文字化けする（例：`蛻・ｊ譖ｿ縺医∪縺励◆`） | `.ps1` が BOM なし UTF-8 になっています。Windows PowerShell 5.1 は BOM なしのファイルを ANSI（日本語環境では Shift-JIS）として読みます（[about_Character_Encoding](https://learn.microsoft.com/ja-jp/powershell/module/microsoft.powershell.core/about/about_character_encoding)）。メモ帳で開き「UTF-8 (BOM 付き)」で保存し直してください。 |
+| 日本語が文字化けする（例：`蛻・ｊ譖ｿ縺医∪縺励◆`）※日本語のメッセージを含む旧版、または編集で日本語を追加した場合 | `.ps1` が BOM なし UTF-8 になっています。Windows PowerShell 5.1 は BOM なしのファイルを ANSI（日本語環境では Shift-JIS）として読みます（[about_Character_Encoding](https://learn.microsoft.com/ja-jp/powershell/module/microsoft.powershell.core/about/about_character_encoding)）。メモ帳で開き「UTF-8 (BOM 付き)」で保存し直してください。 |
 | `-File パラメーターの引数 '...' は存在しません` | 指定したパスにファイルがありません。配置場所を確認してください。 |
-| `Set-AudioOutput.ps1 が見つかりません` | `Install-AudioShortcuts.ps1` と `Set-AudioOutput.ps1` を同じフォルダーに置いてください。 |
-| ショートカットで「NG」と表示され、一致するデバイスがない | デバイスが外れているか、ID が変わっています。`Install-AudioShortcuts.bat` を再実行してください。 |
+| `Set-AudioOutput.ps1 not found` | `Install-AudioShortcuts.ps1` と `Set-AudioOutput.ps1` を同じフォルダーに置いてください。 |
+| ショートカットで「NG」と `No output device matches ...` が表示される | デバイスが外れているか、ID が変わっています。`Install-AudioShortcuts.bat` を再実行してください。 |
 
 ## 仕組み（保守者向け）
 
@@ -111,5 +111,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\Set-AudioOutput.ps1
 
 ### 編集時の注意
 
-- `.ps1` は **UTF-8 (BOM 付き)** で保存してください。BOM がないと Windows PowerShell 5.1 で日本語が文字化けします。
+- スクリプト内のメッセージとコメントはすべて英語です。日本語を追加する場合は、`.ps1` を **UTF-8 (BOM 付き)** で保存してください。BOM がないと Windows PowerShell 5.1 で日本語が文字化けします。
 - 改行コードは `.gitattributes` で CRLF に統一しています。

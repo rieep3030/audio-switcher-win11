@@ -1,45 +1,45 @@
 ﻿<#
 .SYNOPSIS
-    既定の出力（再生）デバイスを切り替える。
-    「既定のデバイス」と「既定の通信デバイス」の両方を切り替える。
+    Switches the default audio output (playback) device.
+    Sets both the "Default Device" and the "Default Communication Device".
 
 .EXAMPLE
-    # 出力デバイスの一覧を表示（名前の確認用）
+    # List output devices (to check their names)
     powershell -NoProfile -ExecutionPolicy Bypass -File .\Set-AudioOutput.ps1 -List
 
 .EXAMPLE
-    # 名前に「Realtek」を含むデバイスへ切り替える（部分一致・1件に絞れること）
+    # Switch to the device whose name contains "Realtek" (partial match; must match exactly one)
     powershell -NoProfile -ExecutionPolicy Bypass -File .\Set-AudioOutput.ps1 -Name "Realtek"
 
 .EXAMPLE
-    # デバイスIDで切り替える（完全一致。ID は -List -AsObject で取得できる）
+    # Switch by device ID (exact match; get IDs with -List -AsObject)
     powershell -NoProfile -ExecutionPolicy Bypass -File .\Set-AudioOutput.ps1 -Id "{0.0.0.00000000}.{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"
 
 .NOTES
-    IPolicyConfig は Windows の非公開インターフェース。Windows 更新で動作しなくなる可能性がある。
+    IPolicyConfig is an undocumented Windows interface. It may stop working after a Windows update.
 #>
 [CmdletBinding(DefaultParameterSetName = 'List')]
 param(
     [Parameter(ParameterSetName = 'List')]
     [switch]$List,
 
-    # -List と併用。一覧を表ではなくオブジェクトで返す
+    # Use with -List. Returns objects instead of a table
     [Parameter(ParameterSetName = 'List')]
     [switch]$AsObject,
 
     [Parameter(ParameterSetName = 'Set', Mandatory = $true)]
     [string]$Name,
 
-    # デバイスIDで指定（完全一致）
+    # Select by device ID (exact match)
     [Parameter(ParameterSetName = 'SetById', Mandatory = $true)]
     [string]$Id,
 
-    # アスキーアートを出さず、1行のメッセージだけにする
+    # Print a single-line message instead of ASCII art
     [Parameter(ParameterSetName = 'Set')]
     [Parameter(ParameterSetName = 'SetById')]
     [switch]$Quiet,
 
-    # ショートカットからの起動用。成功時は約2秒、失敗時はキー入力まで画面を閉じない
+    # For shortcuts. Keeps the window open ~2 s on success, or until a key is pressed on failure
     [Parameter(ParameterSetName = 'Set')]
     [Parameter(ParameterSetName = 'SetById')]
     [switch]$Wait
@@ -48,8 +48,8 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if ($Wait) {
-    $Host.UI.RawUI.WindowTitle = '出力デバイス切替'
-    Write-Host '切り替え中...'
+    $Host.UI.RawUI.WindowTitle = 'Audio Output Switcher'
+    Write-Host 'Switching...'
 }
 
 if (-not ('AudioSwitch.Api' -as [type])) {
@@ -118,7 +118,7 @@ namespace AudioSwitch
     [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
     class MMDeviceEnumeratorComObject { }
 
-    // 非公開インターフェース（Windows 7 以降で広く使われている定義）
+    // Undocumented interface (widely used definition for Windows 7 and later)
     [ComImport, Guid("F8679F50-850A-41CF-9C72-430F290290C8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IPolicyConfig
     {
@@ -183,7 +183,7 @@ namespace AudioSwitch
             try
             {
                 if (pv.vt == VT_LPWSTR) return Marshal.PtrToStringUni(pv.pointerValue);
-                return "(名前不明)";
+                return "(Unknown)";
             }
             finally
             {
@@ -222,9 +222,9 @@ namespace AudioSwitch
         public static void SetDefault(string id)
         {
             var pc = (IPolicyConfig)new PolicyConfigClient();
-            Check(pc.SetDefaultEndpoint(id, ERole.eConsole));        // 既定のデバイス
-            Check(pc.SetDefaultEndpoint(id, ERole.eMultimedia));     // 既定のデバイス
-            Check(pc.SetDefaultEndpoint(id, ERole.eCommunications)); // 既定の通信デバイス
+            Check(pc.SetDefaultEndpoint(id, ERole.eConsole));        // Default Device
+            Check(pc.SetDefaultEndpoint(id, ERole.eMultimedia));     // Default Device
+            Check(pc.SetDefaultEndpoint(id, ERole.eCommunications)); // Default Communication Device
         }
     }
 }
@@ -247,7 +247,7 @@ $ngArt = @'
  |_| \_| \_____|
 '@
 
-# アスキーアートを左、メッセージを右に並べて表示する（アートより行が多い分は右側だけに続ける）
+# Print ASCII art on the left and message lines on the right (extra lines continue on the right only)
 function Write-Art([string]$art, [string[]]$lines, [ConsoleColor]$color) {
     $artLines = $art -split "`r?`n"
     $rows = [Math]::Max($artLines.Count, $lines.Count)
@@ -262,10 +262,10 @@ function Write-Art([string]$art, [string[]]$lines, [ConsoleColor]$color) {
 
 function Show-Success([string]$deviceName) {
     if ($Quiet) {
-        Write-Host ("切り替えました: {0}" -f $deviceName)
+        Write-Host ("Changes complete!: {0}" -f $deviceName)
     }
     else {
-        Write-Art $okArt @('', '切り替えました', $deviceName) Green
+        Write-Art $okArt @('', 'Changes complete!', $deviceName) Green
     }
     if ($Wait) { Start-Sleep -Seconds 2 }
 }
@@ -278,7 +278,7 @@ function Show-Error([string]$message) {
         Write-Art $ngArt (@('') + ($message -split "`r?`n")) Red
     }
     if ($Wait) {
-        Write-Host '何かキーを押すと閉じます...'
+        Write-Host 'Press any key to close...'
         [void]$Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')
     }
 }
@@ -305,11 +305,11 @@ else {
 }
 
 if ($matched.Count -eq 0) {
-    Show-Error ("「{0}」に一致する出力デバイスがありません。`n`n有効なデバイス:`n{1}" -f $target, (($devices | ForEach-Object { '・' + $_.Name }) -join "`n"))
+    Show-Error ("No output device matches ""{0}"".`n`nAvailable devices:`n{1}" -f $target, (($devices | ForEach-Object { '- ' + $_.Name }) -join "`n"))
     exit 1
 }
 if ($matched.Count -gt 1) {
-    Show-Error ("「{0}」に一致するデバイスが複数あります。名前を絞ってください。`n`n{1}" -f $target, (($matched | ForEach-Object { '・' + $_.Name }) -join "`n"))
+    Show-Error ("Multiple devices match ""{0}"". Please be more specific.`n`n{1}" -f $target, (($matched | ForEach-Object { '- ' + $_.Name }) -join "`n"))
     exit 1
 }
 
@@ -318,6 +318,6 @@ try {
     Show-Success $matched[0].Name
 }
 catch {
-    Show-Error ("切り替えに失敗しました: {0}`n{1}" -f $matched[0].Name, $_.Exception.Message)
+    Show-Error ("Failed to switch: {0}`n{1}" -f $matched[0].Name, $_.Exception.Message)
     exit 1
 }
