@@ -1,4 +1,4 @@
-# windows-audio-output-switcher
+# audio-switcher-win11
 
 English | [日本語](README.md)
 
@@ -7,7 +7,7 @@ PowerShell scripts to switch the default audio output (playback) device on Windo
 - Automatically scans the active output devices on the PC and creates a desktop shortcut for each device.
 - Switches both the "Default Device" and the "Default Communication Device" (used by calling apps such as Teams) at the same time.
 - Shows a colored ASCII-art result for success or failure.
-- No external tools or modules required (runs on the built-in Windows PowerShell 5.1 only).
+- runs on the built-in Windows PowerShell 5.1 only.
 
 ## Requirements
 
@@ -90,12 +90,11 @@ Exit code is `0` on success and `1` on failure.
 
 | Symptom | Cause and fix |
 |---|---|
-| Japanese text is garbled (e.g. `蛻・ｊ譖ｿ縺医∪縺励◆`) — only with older versions containing Japanese messages, or if you add Japanese text | The `.ps1` file is UTF-8 without BOM. Windows PowerShell 5.1 reads files without a BOM as ANSI (Shift-JIS on Japanese systems) ([about_Character_Encoding](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding)). Open it in Notepad and save as "UTF-8 with BOM". |
 | `-File パラメーターの引数 '...' は存在しません` (on Japanese Windows; the message text depends on the display language) | The file is not at the specified path. Check where you placed it. |
 | `Set-AudioOutput.ps1 not found` | Put `Install-AudioShortcuts.ps1` and `Set-AudioOutput.ps1` in the same folder. |
 | Shortcut shows "NG" with `No output device matches ...` | The device is disconnected or its ID has changed. Run `Install-AudioShortcuts.bat` again. |
 
-## How it works (for maintainers)
+## How it works
 
 `Set-AudioOutput.ps1` embeds C# code via `Add-Type` and calls the Windows Core Audio APIs through COM.
 
