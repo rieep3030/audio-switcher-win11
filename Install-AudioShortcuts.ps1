@@ -52,6 +52,7 @@ foreach ($dev in $devices) {
     $sc.Arguments        = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Id "{1}" -Wait' -f $setScript, $dev.Id
     $sc.WorkingDirectory = $PSScriptRoot
     $sc.Description      = 'Switch audio output to: ' + $dev.Name
+    $sc.IconLocation     = '{0},1' -f (Join-Path $env:SystemRoot 'System32\mmres.dll')
     $sc.Save()
 
     $results += [pscustomobject]@{ Device = $dev.Name; Shortcut = $lnkPath }
