@@ -23,11 +23,26 @@ PowerShell scripts to switch the default audio output (playback) device on Windo
 | `Set-AudioOutput.ps1` | Main script: lists and switches output devices |
 | `Install-AudioShortcuts.ps1` | Scans devices and creates desktop shortcuts |
 | `Install-AudioShortcuts.bat` | Launcher to run `Install-AudioShortcuts.ps1` by double-clicking |
+| `Setup.bat` | Installer: downloads the two `.ps1` files above from GitHub and creates the shortcuts (this file alone is enough to install) |
 
 ## Installation
 
+### Install with `Setup.bat` (recommended)
+
+1. Download only `Setup.bat` (open `Setup.bat` on GitHub and click "Download raw file").
+2. Double-click `Setup.bat`.
+3. When `Download and install? (y/n):` appears, press `y` (press `n` to exit without doing anything).
+4. The latest `Set-AudioOutput.ps1` and `Install-AudioShortcuts.ps1` from the `main` branch are downloaded to `%LOCALAPPDATA%\audio-switcher-win11`.
+5. Shortcuts named after each device are created on the desktop. The shortcut icon is the built-in Windows icon from `mmres.dll` (index 1).
+
+- The shortcuts point to `Set-AudioOutput.ps1` in `%LOCALAPPDATA%\audio-switcher-win11`. **Do not delete this folder.** `Setup.bat` itself can be deleted after installation.
+- Each run of `Setup.bat` downloads the latest version on `main` at that time and overwrites the files.
+- An internet connection to `raw.githubusercontent.com` is required.
+
+### Manual installation
+
 1. Get this repository (GitHub "Code" → "Download ZIP", or `git clone`).
-2. Put the three files in the same folder (e.g. `C:\Tools\`).
+2. Put `Set-AudioOutput.ps1`, `Install-AudioShortcuts.ps1` and `Install-AudioShortcuts.bat` in the same folder (e.g. `C:\Tools\`).
    - The shortcuts point to `Set-AudioOutput.ps1` in this folder. **Do not move or delete the folder after installation.**
 3. Double-click `Install-AudioShortcuts.bat`.
 4. Shortcuts named after each device are created on the desktop.

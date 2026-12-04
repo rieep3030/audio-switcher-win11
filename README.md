@@ -23,11 +23,26 @@ Windows の既定の出力（再生）デバイスを、デスクトップのシ
 | `Set-AudioOutput.ps1` | 出力デバイスの一覧表示・切り替えを行う本体 |
 | `Install-AudioShortcuts.ps1` | デバイスをスキャンし、デスクトップにショートカットを作成する |
 | `Install-AudioShortcuts.bat` | `Install-AudioShortcuts.ps1` をダブルクリックで実行するための起動用ファイル |
+| `Setup.bat` | 上記 2 つの `.ps1` を GitHub からダウンロードし、ショートカットを作成する導入用ファイル（これ 1 つで導入できる） |
 
 ## 導入手順
 
+### `Setup.bat` で導入する（推奨）
+
+1. `Setup.bat` だけをダウンロードします（GitHub で `Setup.bat` を開き、「Download raw file」）。
+2. `Setup.bat` をダブルクリックします。
+3. `Download and install? (y/n):` と表示されたら `y` を押します（`n` を押すと何もせずに終了します）。
+4. `main` ブランチの最新の `Set-AudioOutput.ps1` と `Install-AudioShortcuts.ps1` が `%LOCALAPPDATA%\audio-switcher-win11` にダウンロードされます。
+5. デスクトップに「デバイス名」のショートカットが作成されます。ショートカットのアイコンは Windows 標準の `mmres.dll` のアイコン（番号 1）です。
+
+- ショートカットは `%LOCALAPPDATA%\audio-switcher-win11` の `Set-AudioOutput.ps1` を参照します。このフォルダーは削除しないでください。`Setup.bat` 自体は導入後に削除してもかまいません。
+- `Setup.bat` を実行するたびに、その時点の `main` の最新版を取得して上書きします。
+- インターネット（`raw.githubusercontent.com`）に接続できる必要があります。
+
+### 手動で導入する
+
 1. このリポジトリを取得します（GitHub の「Code」→「Download ZIP」、または `git clone`）。
-2. 3 つのファイルを同じフォルダーに置きます（例：`C:\Tools\`）。
+2. `Set-AudioOutput.ps1`、`Install-AudioShortcuts.ps1`、`Install-AudioShortcuts.bat` の 3 つを同じフォルダーに置きます（例：`C:\Tools\`）。
    - ショートカットはこのフォルダーの `Set-AudioOutput.ps1` を参照します。導入後にフォルダーを移動・削除しないでください。
 3. `Install-AudioShortcuts.bat` をダブルクリックします。
 4. デスクトップに「デバイス名」のショートカットが作成されます。
