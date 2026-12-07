@@ -24,6 +24,7 @@ Windows の既定の出力（再生）デバイスを、デスクトップのシ
 | `Install-AudioShortcuts.ps1` | デバイスをスキャンし、デスクトップにショートカットを作成する |
 | `Install-AudioShortcuts.bat` | `Install-AudioShortcuts.ps1` をダブルクリックで実行するための起動用ファイル |
 | `Setup.bat` | 上記 2 つの `.ps1` を GitHub からダウンロードし、ショートカットを作成する導入用ファイル（これ 1 つで導入できる） |
+| `Uninstall.bat` | `Setup.bat` で導入したフォルダーとショートカットを削除するファイル（これ 1 つで削除できる） |
 
 ## 導入手順
 
@@ -46,6 +47,24 @@ Windows の既定の出力（再生）デバイスを、デスクトップのシ
    - ショートカットはこのフォルダーの `Set-AudioOutput.ps1` を参照します。導入後にフォルダーを移動・削除しないでください。
 3. `Install-AudioShortcuts.bat` をダブルクリックします。
 4. デスクトップに「デバイス名」のショートカットが作成されます。
+
+## 削除手順
+
+### `Setup.bat` で導入した場合
+
+1. `Uninstall.bat` だけをダウンロードします（GitHub で `Uninstall.bat` を開き、「Download raw file」）。
+2. `Uninstall.bat` をダブルクリックします。
+3. 削除する対象の一覧が表示されます。
+   - `[Folder]`：`%LOCALAPPDATA%\audio-switcher-win11`
+   - `[Shortcut]`：デスクトップのショートカットのうち、`%LOCALAPPDATA%\audio-switcher-win11\Set-AudioOutput.ps1` を参照しているもの
+4. `Delete these items? (y/n):` と表示されたら `y` を押します（`n` を押すと何も削除せずに終了します）。
+
+- 手動で導入したショートカット（ほかのフォルダーを参照しているもの）は削除しません。
+- `Uninstall.bat` 自体は削除されません。不要なら手動で削除してください。
+
+### 手動で導入した場合
+
+デスクトップのショートカットと、スクリプトを置いたフォルダー（例：`C:\Tools\`）を手動で削除してください。
 
 ## 使い方
 
@@ -93,10 +112,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\Set-AudioOutput.ps1
 
 - **非公開 API を使用しています。** 既定デバイスの設定には、Microsoft が公開していない `IPolicyConfig` インターフェースを使用しています。Windows の更新で動作しなくなる可能性があります。
 - **実行ポリシー**：ショートカットは `-ExecutionPolicy Bypass` 付きで PowerShell を起動します。組織のルールで許可されているか確認してください。グループポリシーで実行ポリシーが固定されている場合は動作しないことがあります（[about_Execution_Policies](https://learn.microsoft.com/ja-jp/powershell/module/microsoft.powershell.core/about/about_execution_policies)）。
-- **デバイスの追加・変更時**：ショートカットはデバイス ID で切り替え先を指定しています。新しいデバイスを接続したときは `Install-AudioShortcuts.bat` を再実行してください。
+- **デバイスの追加・変更時**：ショートカットはデバイス ID で切り替え先を指定しています。新しいデバイスを接続したときは `Setup.bat`（手動で導入した場合は `Install-AudioShortcuts.bat`）を再実行してください。
 - **ショートカットの扱い**：
   - 同じ名前のショートカットがある場合は上書きします（手動で設定したショートカットキーは引き継がれます）。
-  - 取り外したデバイスのショートカットは自動では削除されません。不要なら手動で削除してください。
+  - 取り外したデバイスのショートカットは自動では削除されません。不要なら手動で削除してください。`Setup.bat` で導入した場合は、`Uninstall.bat` で一度すべて削除してから `Setup.bat` を再実行する方法もあります。
   - ファイル名に使えない記号（`\ / : * ? " < > |`）はショートカット名から削除します。
 - **起動時の待ち時間**：毎回 C# コードをコンパイルするため、切り替えまで少し時間がかかります（その間「Switching...」と表示されます）。
 
@@ -108,6 +127,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File C:\Tools\Set-AudioOutput.ps1
 | `Set-AudioOutput.ps1 not found` | `Install-AudioShortcuts.ps1` と `Set-AudioOutput.ps1` を同じフォルダーに置いてください。 |
 | ショートカットで「NG」と `No output device matches ...` が表示される | デバイスが外れているか、ID が変わっています。`Install-AudioShortcuts.bat` を再実行してください。 |
 | 「NG」と `Unexpected error (line N):` が表示される | 想定外のエラーです。`Set-AudioOutput.ps1` の N 行目でエラーが起きています。表示されたエラー内容と行番号を控えて、保守担当者に連絡してください。 |
+| `Setup.bat` で `Download failed:` が表示される | ネットワークに接続できないか、`raw.githubusercontent.com` への接続が遮断されています。接続を確認してから `Setup.bat` を再実行してください。 |
 
 ## 仕組み
 
